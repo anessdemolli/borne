@@ -1,9 +1,8 @@
 'use client'
 
-import { useState, useEffect } from 'react'
-import { motion, AnimatePresence } from 'framer-motion'
+import { useState, useCallback } from 'react'
 import Image from 'next/image'
-import { FiX } from 'react-icons/fi'
+import Overlay from './Overlay'
 import Reveal, { SectionTitle } from './Reveal'
 import { SITE } from './site'
 
@@ -38,17 +37,7 @@ const categories = Object.keys(menu)
 
 export default function MenuSection() {
   const [open, setOpen] = useState(false)
-
-  useEffect(() => {
-    if (!open) return
-    document.body.style.overflow = 'hidden'
-    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setOpen(false)
-    window.addEventListener('keydown', onKey)
-    return () => {
-      document.body.style.overflow = ''
-      window.removeEventListener('keydown', onKey)
-    }
-  }, [open])
+  const close = useCallback(() => setOpen(false), [])
 
   return (
     <section id="menu" className="relative py-28 md:py-36 bg-forest-950 overflow-hidden">
@@ -78,73 +67,42 @@ export default function MenuSection() {
         </Reveal>
       </div>
 
-      <AnimatePresence>
-        {open && (
-          <motion.div
-            className="fixed inset-0 z-[2000] bg-forest-900"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.4 }}
-            role="dialog"
-            aria-modal="true"
-            aria-label="Menyja e plotë"
-          >
-            <button
-              onClick={() => setOpen(false)}
-              className="fixed top-5 right-5 md:top-8 md:right-8 z-10 w-12 h-12 rounded-full border border-gold/40 text-gold flex items-center justify-center hover:bg-gold hover:text-forest-900 transition-colors"
-              aria-label="Mbyll menynë"
-            >
-              <FiX size={20} />
-            </button>
+      <Overlay open={open} onClose={close} label="Menyja e plotë">
+        <div className="text-center mb-14">
+          <Image src="/img/logo-emblem.png" alt="" width={56} height={70} className="mx-auto mb-6" />
+          <h2 className="font-serif text-5xl md:text-6xl font-light">
+            Menyja <span className="text-gold-gradient italic">e plotë</span>
+          </h2>
+          <div className="gold-line w-24 mx-auto mt-6" />
+        </div>
 
-            <div className="h-full overflow-y-auto overscroll-contain" data-lenis-prevent>
-              <motion.div
-                className="max-w-3xl mx-auto px-5 md:px-8 py-20 md:py-24"
-                initial={{ y: 40, opacity: 0 }}
-                animate={{ y: 0, opacity: 1 }}
-                exit={{ y: 20, opacity: 0 }}
-                transition={{ duration: 0.5, delay: 0.1, ease: [0.22, 1, 0.36, 1] }}
-              >
-                <div className="text-center mb-14">
-                  <Image src="/img/logo-emblem.png" alt="" width={56} height={70} className="mx-auto mb-6" />
-                  <h2 className="font-serif text-5xl md:text-6xl font-light">
-                    Menyja <span className="text-gold-gradient italic">e plotë</span>
-                  </h2>
-                  <div className="gold-line w-24 mx-auto mt-6" />
-                </div>
-
-                {categories.map(cat => (
-                  <div key={cat} className="mb-14 last:mb-0">
-                    <p className="eyebrow text-center mb-8">{cat}</p>
-                    <ul className="divide-y divide-gold/10">
-                      {menu[cat].map(item => (
-                        <li key={item.name} className="py-5">
-                          <div className="flex items-baseline gap-4">
-                            <h3 className="font-serif text-2xl md:text-[28px] text-[#F3EEE3]">{item.name}</h3>
-                            <span className="flex-1 border-b border-dotted border-gold/25 -translate-y-1" />
-                            {item.tag && (
-                              <span className="text-[9px] tracking-[0.25em] uppercase text-gold border border-gold/40 px-2 py-1 whitespace-nowrap">
-                                {item.tag}
-                              </span>
-                            )}
-                          </div>
-                          <p className="text-[#F3EEE3]/50 text-sm mt-2">{item.desc}</p>
-                        </li>
-                      ))}
-                    </ul>
+        {categories.map(cat => (
+          <div key={cat} className="mb-14 last:mb-0">
+            <p className="eyebrow text-center mb-8">{cat}</p>
+            <ul className="divide-y divide-gold/10">
+              {menu[cat].map(item => (
+                <li key={item.name} className="py-5">
+                  <div className="flex items-baseline gap-4">
+                    <h3 className="font-serif text-2xl md:text-[28px] text-[#F3EEE3]">{item.name}</h3>
+                    <span className="flex-1 border-b border-dotted border-gold/25 -translate-y-1" />
+                    {item.tag && (
+                      <span className="text-[9px] tracking-[0.25em] uppercase text-gold border border-gold/40 px-2 py-1 whitespace-nowrap">
+                        {item.tag}
+                      </span>
+                    )}
                   </div>
-                ))}
+                  <p className="text-[#F3EEE3]/50 text-sm mt-2">{item.desc}</p>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))}
 
-                <p className="text-center text-[#F3EEE3]/40 text-sm mt-14">
-                  Për çmimet dhe ofertat ditore na thirrni në{' '}
-                  <a href={SITE.phoneHref} className="text-gold hover:underline">{SITE.phoneDisplay}</a>.
-                </p>
-              </motion.div>
-            </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
+        <p className="text-center text-[#F3EEE3]/40 text-sm mt-14">
+          Për çmimet dhe ofertat ditore na thirrni në{' '}
+          <a href={SITE.phoneHref} className="text-gold hover:underline">{SITE.phoneDisplay}</a>.
+        </p>
+      </Overlay>
     </section>
   )
 }

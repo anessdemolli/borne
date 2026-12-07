@@ -3,7 +3,7 @@
 import { useState, useEffect } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import Image from 'next/image'
-import { SITE, scrollTo } from './site'
+import { SITE, scrollTo, openBooking } from './site'
 
 const navLinks = [
   { label: 'Rreth nesh', href: '#about' },
@@ -29,7 +29,8 @@ export default function Navbar() {
 
   const go = (href: string) => {
     setMenuOpen(false)
-    scrollTo(href)
+    if (href === '#booking') openBooking()
+    else scrollTo(href)
   }
 
   return (
