@@ -1,41 +1,39 @@
 'use client'
 
 import { useEffect, useState } from 'react'
-import { motion, AnimatePresence } from 'framer-motion'
+import { motion } from 'framer-motion'
 import Image from 'next/image'
 
+const DURATION = 2.2
+
 export default function LoadingScreen() {
-  const [loading, setLoading] = useState(true)
+  const [done, setDone] = useState(false)
 
   useEffect(() => {
-    const t = setTimeout(() => setLoading(false), 1800)
+    document.body.style.overflow = 'hidden'
+    const t = setTimeout(() => {
+      setDone(true)
+      document.body.style.overflow = ''
+    }, DURATION * 1000 + 100)
     return () => clearTimeout(t)
   }, [])
 
+  if (done) return null
+
   return (
-    <AnimatePresence>
-      {loading && (
-        <motion.div
-          className="fixed inset-0 z-[99999] bg-forest-900 flex items-center justify-center"
-          exit={{ opacity: 0 }}
-          transition={{ duration: 0.8, ease: [0.76, 0, 0.24, 1] }}
-        >
-          <motion.div
-            initial={{ opacity: 0, scale: 0.96 }}
-            animate={{ opacity: 1, scale: 1 }}
-            transition={{ duration: 1, ease: 'easeOut' }}
-            className="flex flex-col items-center gap-8"
-          >
-            <Image src="/img/logo-full.png" alt="Te Pishat Restaurant" width={260} height={169} priority />
-            <motion.div
-              className="h-px bg-gold w-40 origin-left"
-              initial={{ scaleX: 0 }}
-              animate={{ scaleX: 1 }}
-              transition={{ duration: 1.4, ease: 'easeInOut' }}
-            />
-          </motion.div>
-        </motion.div>
-      )}
-    </AnimatePresence>
+    <motion.div
+      className="fixed inset-0 z-[99999] bg-forest-900 flex items-center justify-center pointer-events-none overflow-hidden"
+      initial={{ opacity: 1 }}
+      animate={{ opacity: [1, 1, 0] }}
+      transition={{ duration: DURATION, times: [0, 0.72, 1], ease: 'easeInOut' }}
+    >
+      <motion.div
+        initial={{ rotate: 0, scale: 0.35, opacity: 1 }}
+        animate={{ rotate: [0, 360, 360], scale: [0.35, 1.6, 16], opacity: [1, 1, 0] }}
+        transition={{ duration: DURATION, times: [0, 0.7, 1], ease: ['easeInOut', 'easeIn'] }}
+      >
+        <Image src="/img/logo-emblem.png" alt="Te Pishat" width={120} height={151} priority />
+      </motion.div>
+    </motion.div>
   )
 }
