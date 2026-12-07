@@ -1,11 +1,12 @@
 'use client'
 
 import { useState, useCallback, useEffect } from 'react'
-import { FiPhone, FiMail, FiCalendar } from 'react-icons/fi'
+import { FiPhone, FiCalendar } from 'react-icons/fi'
+import { FaWhatsapp } from 'react-icons/fa'
 import Image from 'next/image'
 import Overlay from './Overlay'
 import Reveal, { SectionTitle } from './Reveal'
-import { SITE } from './site'
+import { SITE, whatsappLink } from './site'
 
 const types = [
   { val: 'Tavolinë', sub: 'Drekë ose darkë' },
@@ -38,18 +39,24 @@ export default function BookingSection() {
 
   const submit = (e: React.FormEvent) => {
     e.preventDefault()
-    const body = [
-      `Përshëndetje, dëshiroj të bëj një rezervim:`,
+    const date = f.date ? f.date.split('-').reverse().join('.') : ''
+    const text = [
+      `Përshëndetje Te Pishat, dëshiroj të bëj një rezervim:`,
       ``,
-      `Lloji: ${f.type}`,
-      `Emri: ${f.name}`,
-      `Telefoni: ${f.phone}`,
-      `Data: ${f.date}`,
-      `Ora: ${f.time}`,
-      `Numri i personave: ${f.guests}`,
-      f.note ? `Shënim: ${f.note}` : '',
+      `*Lloji:* ${f.type}`,
+      `*Emri:* ${f.name}`,
+      `*Telefoni:* ${f.phone}`,
+      `*Data:* ${date}`,
+      `*Ora:* ${f.time}`,
+      `*Personat:* ${f.guests}`,
+      ...(f.note ? [`*Shënim:* ${f.note}`] : []),
     ].join('\n')
-    window.location.href = `mailto:${SITE.email}?subject=${encodeURIComponent(`Rezervim — ${f.name}, ${f.date}`)}&body=${encodeURIComponent(body)}`
+    const url = whatsappLink(text)
+    // New tab on desktop (WhatsApp Web); on phones this opens the WhatsApp app.
+    // If a popup blocker stops the new tab, fall back to opening it here.
+    const win = window.open(url, '_blank')
+    if (win) win.opener = null
+    else window.location.href = url
   }
 
   return (
@@ -80,7 +87,7 @@ export default function BookingSection() {
             <div className="gold-line w-24 mx-auto mt-6" />
           </div>
           <form onSubmit={submit} className="panel p-6 md:p-10 text-left">
-            <p className="text-center text-[#F3EEE3]/45 text-sm mb-8">Plotësoni të dhënat — do të hapet emaili juaj me rezervimin gati për dërgim.</p>
+            <p className="text-center text-[#F3EEE3]/45 text-sm mb-8">Plotësoni të dhënat — do të hapet WhatsApp me rezervimin gati, mjafton ta dërgoni.</p>
 
             <div className="grid grid-cols-3 gap-2 md:gap-3 mb-10">
               {types.map(t => (
@@ -121,7 +128,7 @@ export default function BookingSection() {
             </div>
 
             <button type="submit" className="group relative w-full py-5 bg-gold text-forest-900 text-[11px] tracking-[0.4em] uppercase font-semibold overflow-hidden">
-              <span className="relative z-10">Dërgo rezervimin</span>
+              <span className="relative z-10 inline-flex items-center gap-3"><FaWhatsapp size={16} /> Dërgo në WhatsApp</span>
               <div className="absolute inset-0 bg-gold-light translate-y-full group-hover:translate-y-0 transition-transform duration-300" />
             </button>
           </form>
@@ -130,8 +137,8 @@ export default function BookingSection() {
             <a href={SITE.phoneHref} className="flex items-center justify-center gap-3 px-8 py-4 bg-gold text-forest-900 text-[11px] tracking-[0.25em] uppercase font-semibold hover:bg-gold-light transition-colors">
               <FiPhone size={15} /> Thirr {SITE.phoneDisplay}
             </a>
-            <a href={`mailto:${SITE.email}`} className="flex items-center justify-center gap-3 px-8 py-4 border border-gold/50 text-gold text-[11px] tracking-[0.25em] uppercase hover:border-gold transition-colors">
-              <FiMail size={15} /> Na shkruani
+            <a href={whatsappLink()} target="_blank" rel="noopener noreferrer" className="flex items-center justify-center gap-3 px-8 py-4 border border-gold/50 text-gold text-[11px] tracking-[0.25em] uppercase hover:border-gold transition-colors">
+              <FaWhatsapp size={16} /> WhatsApp
             </a>
           </div>
         </Overlay>
