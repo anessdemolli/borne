@@ -1,255 +1,109 @@
 'use client'
 
-import { useState, useRef } from 'react'
-import { motion, useInView, AnimatePresence } from 'framer-motion'
-import { FiCheck } from 'react-icons/fi'
+import { useState } from 'react'
+import { FiPhone, FiMail } from 'react-icons/fi'
+import Reveal, { SectionTitle } from './Reveal'
+import { SITE } from './site'
 
-const timeSlots = ['18:00', '18:30', '19:00', '19:30', '20:00', '20:30', '21:00', '21:30', '22:00', '22:30']
-
-const bookingTypes = [
-  { val: 'dining', label: 'Fine Dining', sub: 'À la carte experience' },
-  { val: 'vip', label: 'VIP Lounge', sub: 'Exclusive table service' },
-  { val: 'private', label: 'Private Event', sub: 'Full venue hire' },
+const types = [
+  { val: 'Tavolinë', sub: 'Drekë ose darkë' },
+  { val: 'Festë familjare', sub: 'Ditëlindje, fejesë…' },
+  { val: 'Event / Grup', sub: 'Grupe të mëdha' },
 ]
+const times = ['12:00', '13:00', '14:00', '15:00', '17:00', '18:00', '19:00', '20:00', '21:00']
+const guestOpts = ['1', '2', '3', '4', '5', '6', '8', '10+']
+
+const label = 'block text-[10px] tracking-[0.3em] text-gold/80 uppercase mb-3 font-medium'
+const input =
+  'w-full bg-transparent border-b border-[#F3EEE3]/15 focus:border-gold pb-3 pt-1 text-[#F3EEE3] placeholder-[#F3EEE3]/25 outline-none text-sm transition-colors'
+const chip = (on: boolean) =>
+  `border text-xs transition-all duration-300 ${
+    on ? 'bg-gold text-forest-900 border-gold font-semibold' : 'border-[#F3EEE3]/15 text-[#F3EEE3]/55 hover:border-gold/50 hover:text-gold'
+  }`
 
 export default function BookingSection() {
-  const [formData, setFormData] = useState({
-    name: '', email: '', phone: '', date: '', time: '', guests: '2',
-    type: 'dining', special: '',
-  })
-  const [submitted, setSubmitted] = useState(false)
-  const ref = useRef(null)
-  const inView = useInView(ref, { once: true, margin: '-100px' })
+  const [f, setF] = useState({ type: types[0].val, name: '', phone: '', date: '', time: '19:00', guests: '4', note: '' })
+  const set = (k: keyof typeof f) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) =>
+    setF(prev => ({ ...prev, [k]: e.target.value }))
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const submit = (e: React.FormEvent) => {
     e.preventDefault()
-    setSubmitted(true)
+    const body = [
+      `Përshëndetje, dëshiroj të bëj një rezervim:`,
+      ``,
+      `Lloji: ${f.type}`,
+      `Emri: ${f.name}`,
+      `Telefoni: ${f.phone}`,
+      `Data: ${f.date}`,
+      `Ora: ${f.time}`,
+      `Numri i personave: ${f.guests}`,
+      f.note ? `Shënim: ${f.note}` : '',
+    ].join('\n')
+    window.location.href = `mailto:${SITE.email}?subject=${encodeURIComponent(`Rezervim — ${f.name}, ${f.date}`)}&body=${encodeURIComponent(body)}`
   }
 
-  const InputField = ({
-    label, fieldKey, type = 'text', placeholder,
-  }: { label: string; fieldKey: string; type?: string; placeholder?: string }) => (
-    <div className="group relative">
-      <label className="block text-[9px] tracking-[0.35em] text-[#4A7C3590] uppercase mb-2.5 font-medium">
-        {label}
-      </label>
-      <input
-        type={type}
-        required
-        placeholder={placeholder}
-        value={formData[fieldKey as keyof typeof formData]}
-        onChange={e => setFormData(f => ({ ...f, [fieldKey]: e.target.value }))}
-        className="w-full bg-transparent border-b border-white/10 group-hover:border-[#4A7C3530] focus:border-[#4A7C35] pb-3 pt-1 text-white placeholder-white/15 outline-none text-sm transition-all duration-300 tracking-wide"
-      />
-    </div>
-  )
-
   return (
-    <section id="booking" className="relative py-24 md:py-32 bg-[#040404] overflow-hidden">
-      <div className="absolute top-0 left-1/2 -translate-x-1/2 w-px h-24 bg-gradient-to-b from-transparent via-[#4A7C3530] to-transparent" />
-      <div className="absolute inset-0 bg-[radial-gradient(ellipse_80%_60%_at_50%_-10%,rgba(74,124,53,0.04),transparent)]" />
+    <section id="booking" className="relative py-28 md:py-36 bg-forest-900 overflow-hidden">
+      <div className="max-w-2xl mx-auto px-5 md:px-8">
+        <SectionTitle eyebrow="Ju presim" title="Bëni një" accent="rezervim" />
 
-      <div ref={ref} className="max-w-2xl mx-auto px-4 md:px-8 relative z-10">
+        <Reveal className="flex flex-col sm:flex-row gap-3 justify-center mb-14">
+          <a href={SITE.phoneHref} className="flex items-center justify-center gap-3 px-8 py-4 bg-gold text-forest-900 text-[11px] tracking-[0.25em] uppercase font-semibold hover:bg-gold-light transition-colors">
+            <FiPhone size={15} /> Thirr {SITE.phoneDisplay}
+          </a>
+          <a href={`mailto:${SITE.email}`} className="flex items-center justify-center gap-3 px-8 py-4 border border-gold/50 text-gold text-[11px] tracking-[0.25em] uppercase hover:border-gold transition-colors">
+            <FiMail size={15} /> Na shkruani
+          </a>
+        </Reveal>
 
-        {/* Header */}
-        <div className="text-center mb-12 md:mb-16">
-          <motion.p
-            className="text-[10px] tracking-[0.55em] text-[#4A7C35] uppercase mb-5"
-            initial={{ opacity: 0 }}
-            animate={inView ? { opacity: 1 } : {}}
-          >
-            Join Us
-          </motion.p>
-          <motion.h2
-            className="font-serif text-4xl sm:text-5xl md:text-6xl font-light text-white mb-5 leading-tight"
-            initial={{ opacity: 0, y: 24 }}
-            animate={inView ? { opacity: 1, y: 0 } : {}}
-            transition={{ delay: 0.1 }}
-          >
-            Make a <span className="text-gradient-gold italic">Reservation</span>
-          </motion.h2>
-          <motion.div
-            className="luxury-line w-12 mx-auto mb-5"
-            initial={{ scaleX: 0 }}
-            animate={inView ? { scaleX: 1 } : {}}
-            transition={{ delay: 0.2 }}
-          />
-          <motion.p
-            className="text-white/35 text-sm leading-relaxed max-w-sm mx-auto"
-            initial={{ opacity: 0 }}
-            animate={inView ? { opacity: 1 } : {}}
-            transition={{ delay: 0.25 }}
-          >
-            Secure your place at Prishtina&apos;s most exclusive dining experience
-          </motion.p>
-        </div>
+        <Reveal delay={0.1}>
+          <form onSubmit={submit} className="panel p-6 md:p-10">
+            <p className="text-center text-[#F3EEE3]/45 text-sm mb-8">Ose plotësoni formularin — do të hapet emaili juaj me rezervimin gati për dërgim.</p>
 
-        <AnimatePresence mode="wait">
-          {!submitted ? (
-            <motion.form
-              key="form"
-              onSubmit={handleSubmit}
-              className="relative"
-              initial={{ opacity: 0, y: 32 }}
-              animate={inView ? { opacity: 1, y: 0 } : {}}
-              exit={{ opacity: 0, y: -20 }}
-              transition={{ duration: 0.7, delay: 0.3 }}
-            >
-              {/* Booking type selector */}
-              <div className="grid grid-cols-3 gap-2 md:gap-3 mb-10 md:mb-12">
-                {bookingTypes.map(type => (
-                  <button
-                    key={type.val}
-                    type="button"
-                    onClick={() => setFormData(f => ({ ...f, type: type.val }))}
-                    className={`relative py-4 px-2 text-center transition-all duration-300 border rounded-sm ${
-                      formData.type === type.val
-                        ? 'border-[#4A7C35] bg-[#4A7C3510]'
-                        : 'border-white/8 hover:border-[#4A7C3525]'
-                    }`}
-                  >
-                    <span className={`block text-[9px] md:text-[10px] tracking-[0.2em] uppercase font-medium mb-1 transition-colors ${
-                      formData.type === type.val ? 'text-[#4A7C35]' : 'text-white/40'
-                    }`}>
-                      {type.label}
-                    </span>
-                    <span className="hidden md:block text-[8px] tracking-wide text-white/20">
-                      {type.sub}
-                    </span>
-                  </button>
+            <div className="grid grid-cols-3 gap-2 md:gap-3 mb-10">
+              {types.map(t => (
+                <button type="button" key={t.val} onClick={() => setF(p => ({ ...p, type: t.val }))} className={`${chip(f.type === t.val)} py-4 px-2`}>
+                  <span className="block text-[10px] md:text-[11px] tracking-[0.12em] uppercase">{t.val}</span>
+                  <span className="hidden md:block text-[10px] opacity-70 mt-1">{t.sub}</span>
+                </button>
+              ))}
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-8 mb-9">
+              <div><label className={label}>Emri dhe mbiemri</label><input required className={input} placeholder="Emri juaj" value={f.name} onChange={set('name')} /></div>
+              <div><label className={label}>Telefoni</label><input required type="tel" className={input} placeholder="04x xxx xxx" value={f.phone} onChange={set('phone')} /></div>
+              <div><label className={label}>Data</label><input required type="date" className={`${input} [color-scheme:dark]`} value={f.date} onChange={set('date')} /></div>
+            </div>
+
+            <div className="mb-9">
+              <label className={label}>Numri i personave</label>
+              <div className="flex flex-wrap gap-2">
+                {guestOpts.map(n => (
+                  <button type="button" key={n} onClick={() => setF(p => ({ ...p, guests: n }))} className={`${chip(f.guests === n)} w-11 h-11`}>{n}</button>
                 ))}
               </div>
+            </div>
 
-              {/* Fields */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-7 mb-9">
-                <InputField label="Full Name" fieldKey="name" placeholder="Your name" />
-                <InputField label="Email Address" fieldKey="email" type="email" placeholder="your@email.com" />
-                <InputField label="Phone" fieldKey="phone" type="tel" placeholder="+383 48 259 259" />
-                <InputField label="Date" fieldKey="date" type="date" />
+            <div className="mb-9">
+              <label className={label}>Ora</label>
+              <div className="flex flex-wrap gap-2">
+                {times.map(t => (
+                  <button type="button" key={t} onClick={() => setF(p => ({ ...p, time: t }))} className={`${chip(f.time === t)} px-4 py-2`}>{t}</button>
+                ))}
               </div>
+            </div>
 
-              <div className="luxury-line mb-9" />
+            <div className="mb-10">
+              <label className={label}>Shënime</label>
+              <textarea rows={3} className={`${input} resize-none`} placeholder="Rast i veçantë, ulëse për fëmijë, alergji…" value={f.note} onChange={set('note')} />
+            </div>
 
-              {/* Guests */}
-              <div className="mb-9">
-                <label className="block text-[9px] tracking-[0.35em] text-[#4A7C3590] uppercase mb-4 font-medium">
-                  Number of Guests
-                </label>
-                <div className="flex gap-2 flex-wrap">
-                  {['1', '2', '3', '4', '5', '6', '7', '8+'].map(n => (
-                    <button
-                      key={n}
-                      type="button"
-                      onClick={() => setFormData(f => ({ ...f, guests: n }))}
-                      className={`w-10 h-10 md:w-11 md:h-11 text-sm transition-all duration-300 border rounded-sm ${
-                        formData.guests === n
-                          ? 'bg-[#4A7C35] text-white border-[#4A7C35]'
-                          : 'border-white/10 text-white/35 hover:border-[#4A7C3535] hover:text-white/60'
-                      }`}
-                    >
-                      {n}
-                    </button>
-                  ))}
-                </div>
-              </div>
-
-              {/* Time Slots */}
-              <div className="mb-9">
-                <label className="block text-[9px] tracking-[0.35em] text-[#4A7C3590] uppercase mb-4 font-medium">
-                  Preferred Time
-                </label>
-                <div className="flex flex-wrap gap-2">
-                  {timeSlots.map(time => (
-                    <button
-                      key={time}
-                      type="button"
-                      onClick={() => setFormData(f => ({ ...f, time }))}
-                      className={`px-3 md:px-4 py-2 text-xs tracking-wide transition-all duration-300 border rounded-sm ${
-                        formData.time === time
-                          ? 'bg-[#4A7C35] text-white border-[#4A7C35]'
-                          : 'border-white/10 text-white/35 hover:border-[#4A7C3535] hover:text-white/60'
-                      }`}
-                    >
-                      {time}
-                    </button>
-                  ))}
-                </div>
-              </div>
-
-              {/* Special requests */}
-              <div className="mb-10 group">
-                <label className="block text-[9px] tracking-[0.35em] text-[#4A7C3590] uppercase mb-2.5 font-medium">
-                  Special Requests
-                </label>
-                <textarea
-                  rows={3}
-                  placeholder="Allergies, special occasions, preferences..."
-                  value={formData.special}
-                  onChange={e => setFormData(f => ({ ...f, special: e.target.value }))}
-                  className="w-full bg-transparent border-b border-white/10 group-hover:border-[#4A7C3530] focus:border-[#4A7C35] pb-3 pt-1 text-white placeholder-white/15 outline-none text-sm transition-all duration-300 resize-none tracking-wide"
-                />
-              </div>
-
-              {/* Submit */}
-              <button
-                type="submit"
-                className="group w-full py-4 md:py-5 bg-[#4A7C35] text-white text-[10px] tracking-[0.45em] uppercase font-medium relative overflow-hidden hover:shadow-[0_8px_40px_rgba(74,124,53,0.35)] transition-shadow duration-300"
-              >
-                <span className="relative z-10">Confirm Reservation</span>
-                <div className="absolute inset-0 bg-[#6BAF4E] translate-y-full group-hover:translate-y-0 transition-transform duration-300" />
-              </button>
-
-              <p className="text-center text-white/15 text-[10px] mt-4 tracking-wide">
-                Your details are kept private and never shared.
-              </p>
-            </motion.form>
-          ) : (
-            <motion.div
-              key="success"
-              className="text-center py-16 md:py-20"
-              initial={{ opacity: 0, scale: 0.96 }}
-              animate={{ opacity: 1, scale: 1 }}
-              transition={{ duration: 0.6 }}
-            >
-              <motion.div
-                className="w-16 h-16 rounded-full border border-[#4A7C35] bg-[#4A7C3510] flex items-center justify-center mx-auto mb-8"
-                initial={{ scale: 0 }}
-                animate={{ scale: 1 }}
-                transition={{ type: 'spring', stiffness: 200, delay: 0.2 }}
-              >
-                <FiCheck size={26} className="text-[#4A7C35]" />
-              </motion.div>
-
-              <motion.div
-                initial={{ opacity: 0, y: 16 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 0.4 }}
-              >
-                <p className="text-[10px] tracking-[0.5em] text-[#4A7C35] uppercase mb-4">Confirmed</p>
-                <h3 className="font-serif text-3xl md:text-4xl text-white mb-4 font-light">
-                  Reservation Received
-                </h3>
-                <div className="luxury-line w-12 mx-auto my-6" />
-                <p className="text-white/40 text-sm leading-relaxed max-w-xs mx-auto mb-2">
-                  We look forward to welcoming you to BORNÉ.
-                </p>
-                <p className="text-[#4A7C35] text-xs tracking-wide">
-                  A confirmation will be sent to your email.
-                </p>
-              </motion.div>
-
-              <motion.button
-                onClick={() => setSubmitted(false)}
-                className="mt-10 px-8 py-3 border border-white/10 text-white/30 text-[10px] tracking-[0.3em] uppercase hover:border-[#4A7C3530] hover:text-[#4A7C35] transition-all duration-300"
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                transition={{ delay: 0.6 }}
-              >
-                New Reservation
-              </motion.button>
-            </motion.div>
-          )}
-        </AnimatePresence>
+            <button type="submit" className="group relative w-full py-5 bg-gold text-forest-900 text-[11px] tracking-[0.4em] uppercase font-semibold overflow-hidden">
+              <span className="relative z-10">Dërgo rezervimin</span>
+              <div className="absolute inset-0 bg-gold-light translate-y-full group-hover:translate-y-0 transition-transform duration-300" />
+            </button>
+          </form>
+        </Reveal>
       </div>
     </section>
   )
