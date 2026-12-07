@@ -1,7 +1,9 @@
 'use client'
 
-import { useState } from 'react'
-import { FiPhone, FiMail } from 'react-icons/fi'
+import { useState, useCallback, useEffect } from 'react'
+import { FiPhone, FiMail, FiCalendar } from 'react-icons/fi'
+import Image from 'next/image'
+import Overlay from './Overlay'
 import Reveal, { SectionTitle } from './Reveal'
 import { SITE } from './site'
 
@@ -22,6 +24,14 @@ const chip = (on: boolean) =>
   }`
 
 export default function BookingSection() {
+  const [open, setOpen] = useState(false)
+  const close = useCallback(() => setOpen(false), [])
+
+  useEffect(() => {
+    const onOpen = () => setOpen(true)
+    window.addEventListener('open-booking', onOpen)
+    return () => window.removeEventListener('open-booking', onOpen)
+  }, [])
   const [f, setF] = useState({ type: types[0].val, name: '', phone: '', date: '', time: '19:00', guests: '4', note: '' })
   const set = (k: keyof typeof f) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) =>
     setF(prev => ({ ...prev, [k]: e.target.value }))
@@ -47,18 +57,30 @@ export default function BookingSection() {
       <div className="max-w-2xl mx-auto px-5 md:px-8">
         <SectionTitle eyebrow="Ju presim" title="Bëni një" accent="rezervim" />
 
-        <Reveal className="flex flex-col sm:flex-row gap-3 justify-center mb-14">
-          <a href={SITE.phoneHref} className="flex items-center justify-center gap-3 px-8 py-4 bg-gold text-forest-900 text-[11px] tracking-[0.25em] uppercase font-semibold hover:bg-gold-light transition-colors">
-            <FiPhone size={15} /> Thirr {SITE.phoneDisplay}
-          </a>
-          <a href={`mailto:${SITE.email}`} className="flex items-center justify-center gap-3 px-8 py-4 border border-gold/50 text-gold text-[11px] tracking-[0.25em] uppercase hover:border-gold transition-colors">
-            <FiMail size={15} /> Na shkruani
-          </a>
+        <Reveal delay={0.1} className="text-center">
+          <p className="text-[#F3EEE3]/55 leading-relaxed mb-10 max-w-xl mx-auto">
+            Rezervoni tavolinën tuaj, një festë familjare apo një event — ne kujdesemi për gjithçka tjetër.
+          </p>
+          <button
+            onClick={() => setOpen(true)}
+            className="group relative inline-flex items-center gap-4 px-14 py-5 bg-gold text-forest-900 text-[12px] tracking-[0.35em] uppercase font-semibold overflow-hidden"
+          >
+            <FiCalendar size={16} className="relative z-10" />
+            <span className="relative z-10">Rezervo tani</span>
+            <div className="absolute inset-0 bg-gold-light translate-y-full group-hover:translate-y-0 transition-transform duration-300" />
+          </button>
         </Reveal>
 
-        <Reveal delay={0.1}>
-          <form onSubmit={submit} className="panel p-6 md:p-10">
-            <p className="text-center text-[#F3EEE3]/45 text-sm mb-8">Ose plotësoni formularin — do të hapet emaili juaj me rezervimin gati për dërgim.</p>
+        <Overlay open={open} onClose={close} label="Formulari i rezervimit">
+          <div className="text-center mb-12">
+            <Image src="/img/logo-emblem.png" alt="" width={56} height={70} className="mx-auto mb-6" />
+            <h2 className="font-serif text-5xl md:text-6xl font-light">
+              Bëni një <span className="text-gold-gradient italic">rezervim</span>
+            </h2>
+            <div className="gold-line w-24 mx-auto mt-6" />
+          </div>
+          <form onSubmit={submit} className="panel p-6 md:p-10 text-left">
+            <p className="text-center text-[#F3EEE3]/45 text-sm mb-8">Plotësoni të dhënat — do të hapet emaili juaj me rezervimin gati për dërgim.</p>
 
             <div className="grid grid-cols-3 gap-2 md:gap-3 mb-10">
               {types.map(t => (
@@ -103,7 +125,16 @@ export default function BookingSection() {
               <div className="absolute inset-0 bg-gold-light translate-y-full group-hover:translate-y-0 transition-transform duration-300" />
             </button>
           </form>
-        </Reveal>
+          <p className="text-center text-[#F3EEE3]/40 text-sm mt-10 mb-4">Ose na kontaktoni direkt</p>
+          <div className="flex flex-col sm:flex-row gap-3 justify-center">
+            <a href={SITE.phoneHref} className="flex items-center justify-center gap-3 px-8 py-4 bg-gold text-forest-900 text-[11px] tracking-[0.25em] uppercase font-semibold hover:bg-gold-light transition-colors">
+              <FiPhone size={15} /> Thirr {SITE.phoneDisplay}
+            </a>
+            <a href={`mailto:${SITE.email}`} className="flex items-center justify-center gap-3 px-8 py-4 border border-gold/50 text-gold text-[11px] tracking-[0.25em] uppercase hover:border-gold transition-colors">
+              <FiMail size={15} /> Na shkruani
+            </a>
+          </div>
+        </Overlay>
       </div>
     </section>
   )

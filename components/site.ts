@@ -16,3 +16,6 @@ export const SITE = {
 
 export const scrollTo = (href: string) =>
   document.querySelector(href)?.scrollIntoView({ behavior: 'smooth' })
+
+/** Opens the reservation form overlay from anywhere on the page. */
+export const openBooking = () => window.dispatchEvent(new Event('open-booking'))

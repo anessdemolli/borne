@@ -3,7 +3,7 @@
 import { motion } from 'framer-motion'
 import Image from 'next/image'
 import { HiArrowDown } from 'react-icons/hi'
-import { SITE, scrollTo } from './site'
+import { SITE, scrollTo, openBooking } from './site'
 
 export default function HeroSection() {
   return (
@@ -73,7 +73,7 @@ export default function HeroSection() {
           transition={{ duration: 0.8, delay: 3 }}
         >
           <button
-            onClick={() => scrollTo('#booking')}
+            onClick={openBooking}
             className="group relative px-10 py-4 bg-gold text-forest-900 text-[11px] tracking-[0.3em] uppercase font-semibold overflow-hidden"
           >
             <span className="relative z-10">Rezervo tavolinë</span>

@@ -3,7 +3,7 @@
 import Image from 'next/image'
 import { GiPineTree, GiPartyPopper, GiCookingPot } from 'react-icons/gi'
 import Reveal, { SectionTitle } from './Reveal'
-import { scrollTo } from './site'
+import { openBooking } from './site'
 
 const features = [
   {
@@ -47,7 +47,7 @@ export default function GardenSection() {
 
         <Reveal className="text-center">
           <button
-            onClick={() => scrollTo('#booking')}
+            onClick={openBooking}
             className="px-12 py-4 border border-gold text-gold text-[11px] tracking-[0.3em] uppercase hover:bg-gold hover:text-forest-900 transition-all"
           >
             Organizo festën tënde
